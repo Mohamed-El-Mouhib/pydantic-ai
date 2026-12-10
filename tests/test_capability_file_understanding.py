@@ -873,11 +873,9 @@ async def _download_with_subagent(messages: list[ModelMessage], info: AgentInfo)
     part = messages[-1].parts[-1]
     assert isinstance(part, UserPromptPart)
     [item] = part.content
-    assert isinstance(item, ImageUrl | AudioUrl | DocumentUrl | VideoUrl | BinaryContent)
-    if isinstance(item, ImageUrl | DocumentUrl | AudioUrl | VideoUrl):
-        downloaded = await _download_item(item, data_format='bytes')
-        return ModelResponse(parts=[TextPart(f'Described {len(downloaded["data"])} bytes.')])
-    return ModelResponse(parts=[TextPart(f'Described {item.identifier}.')])
+    assert isinstance(item, ImageUrl | AudioUrl | DocumentUrl | VideoUrl)
+    downloaded = await _download_item(item, data_format='bytes')
+    return ModelResponse(parts=[TextPart(f'Described {len(downloaded["data"])} bytes.')])
 
 
 async def test_fallback_subagent_url_downloads_share_request_total(monkeypatch: pytest.MonkeyPatch) -> None:
